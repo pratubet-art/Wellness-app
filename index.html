@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Daily Wellness</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green: #1D9E75;
+    --green-light: #E1F5EE;
+    --green-mid: #9FE1CB;
+    --green-dark: #0F6E56;
+    --amber: #EF9F27;
+    --amber-light: #FAEEDA;
+    --red: #E24B4A;
+    --red-light: #FCEBEB;
+    --bg: #F7F6F2;
+    --surface: #FFFFFF;
+    --text: #1a1a18;
+    --muted: #888780;
+    --border: rgba(0,0,0,0.08);
+    --radius: 16px;
+    --radius-sm: 10px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 24px 16px 48px;
+  }
+
+  header {
+    width: 100%;
+    max-width: 420px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 28px;
+    padding-top: 8px;
+  }
+
+  .logo {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+    color: var(--text);
+    letter-spacing: -0.02em;
+  }
+
+  .logo span { color: var(--green); font-style: italic; }
+
+  .date-chip {
+    font-size: 12px;
+    color: var(--muted);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 5px 12px;
+    border-radius: 99px;
+    font-weight: 400;
+  }
+
+  .tab-bar {
+    width: 100%;
+    max-width: 420px;
+    display: flex;
+    gap: 6px;
+    margin-bottom: 24px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 4px;
+  }
+
+  .tab {
+    flex: 1;
+    padding: 9px;
+    border: none;
+    background: transparent;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--muted);
+    border-radius: 9px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .tab.active {
+    background: var(--green);
+    color: white;
+  }
+
+  .screen { display: none; width: 100%; max-width: 420px; }
+  .screen.active { display: block; }
+
+  /* CHECK-IN SCREEN */
+  .greeting {
+    font-family: 'DM Serif Display', serif;
+    font-size: 26px;
+    letter-spacing: -0.02em;
+    margin-bottom: 6px;
+    line-height: 1.2;
+  }
+
+  .greeting-sub {
+    font-size: 14px;
+    color: var(--muted);
+    margin-bottom: 24px;
+    font-weight: 300;
+  }
+
+  .q-card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    padding: 18px 18px 16px;
+    margin-bottom: 12px;
+    transition: box-shadow 0.2s;
+  }
+
+  .q-card:focus-within { box-shadow: 0 0 0 2px var(--green-mid); }
+
+  .q-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .q-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+    flex-shrink: 0;
+  }
+
+  .q-icon.sleep { background: #EDE9FE; }
+  .q-icon.mood { background: #FEF3C7; }
+  .q-icon.move { background: #DCFCE7; }
+  .q-icon.eat { background: #FFE4E6; }
+
+  .q-label {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  .option-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+  }
+
+  .opt {
+    background: var(--bg);
+    border: 1.5px solid transparent;
+    border-radius: var(--radius-sm);
+    padding: 10px 4px 8px;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.15s;
+    user-select: none;
+  }
+
+  .opt:hover { background: var(--green-light); }
+
+  .opt.selected {
+    background: var(--green-light);
+    border-color: var(--green);
+  }
+
+  .opt-emoji { font-size: 20px; display: block; margin-bottom: 4px; }
+  .opt-label { font-size: 10px; color: var(--muted); font-weight: 400; display: block; }
+  .opt.selected .opt-label { color: var(--green-dark); font-weight: 500; }
+
+  .note-area {
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--bg);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    color: var(--text);
+    padding: 12px 14px;
+    resize: none;
+    outline: none;
+    margin-top: 12px;
+    transition: border-color 0.2s;
+    line-height: 1.6;
+  }
+
+  .note-area:focus { border-color: var(--green); }
+  .note-area::placeholder { color: var(--muted); }
+
+  .save-btn {
+    width: 100%;
+    padding: 16px;
+    background: var(--green);
+    color: white;
+    border: none;
+    border-radius: var(--radius);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    margin-top: 8px;
+    transition: background 0.2s, transform 0.1s;
+    letter-spacing: 0.01em;
+  }
+
+  .save-btn:hover { background: var(--green-dark); }
+  .save-btn:active { transform: scale(0.98); }
+
+  /* WEEK SCREEN */
+  .streak-banner {
+    background: var(--green);
+    border-radius: var(--radius);
+    padding: 20px 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+    color: white;
+  }
+
+  .streak-num {
+    font-family: 'DM Serif Display', serif;
+    font-size: 48px;
+    letter-spacing: -0.03em;
+    line-height: 1;
+  }
+
+  .streak-label { font-size: 13px; opacity: 0.85; margin-top: 2px; font-weight: 300; }
+
+  .streak-msg {
+    font-size: 13px;
+    opacity: 0.9;
+    text-align: right;
+    max-width: 120px;
+    line-height: 1.4;
+    font-style: italic;
+    font-family: 'DM Serif Display', serif;
+  }
+
+  .week-card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    padding: 18px;
+    margin-bottom: 12px;
+  }
+
+  .week-section-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    margin-bottom: 14px;
+    font-weight: 500;
+  }
+
+  .area-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .area-row:last-child { margin-bottom: 0; }
+
+  .area-icon-sm {
+    font-size: 15px;
+    width: 24px;
+    text-align: center;
+    flex-shrink: 0;
+  }
+
+  .area-name {
+    font-size: 13px;
+    color: var(--text);
+    width: 72px;
+    flex-shrink: 0;
+    font-weight: 400;
+  }
+
+  .dots {
+    display: flex;
+    gap: 5px;
+    flex: 1;
+  }
+
+  .dot {
+    flex: 1;
+    height: 8px;
+    border-radius: 99px;
+    background: var(--border);
+    position: relative;
+  }
+
+  .dot.good { background: var(--green); }
+  .dot.mid { background: var(--amber); }
+  .dot.low { background: var(--red); }
+  .dot.empty { background: #E5E3DC; }
+
+  .area-avg {
+    font-size: 12px;
+    font-weight: 500;
+    width: 30px;
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  .area-avg.good { color: var(--green-dark); }
+  .area-avg.mid { color: var(--amber); }
+  .area-avg.low { color: var(--red); }
+
+  .day-labels {
+    display: flex;
+    gap: 5px;
+    padding: 0 106px 8px 0;
+  }
+
+  .day-lbl {
+    flex: 1;
+    text-align: center;
+    font-size: 10px;
+    color: var(--muted);
+    font-weight: 400;
+  }
+
+  .history-card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    padding: 18px;
+    margin-bottom: 12px;
+  }
+
+  .history-entry {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .history-entry:last-child { border-bottom: none; padding-bottom: 0; }
+  .history-entry:first-child { padding-top: 0; }
+
+  .history-date {
+    font-size: 12px;
+    color: var(--muted);
+    width: 50px;
+    flex-shrink: 0;
+    padding-top: 2px;
+  }
+
+  .history-emojis { font-size: 16px; flex: 1; letter-spacing: 2px; }
+
+  .history-note {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 3px;
+    font-style: italic;
+    line-height: 1.4;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--muted);
+  }
+
+  .empty-state .big { font-size: 32px; margin-bottom: 10px; }
+  .empty-state p { font-size: 14px; line-height: 1.6; }
+
+  /* SUCCESS overlay */
+  .success-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(255,255,255,0.92);
+    z-index: 100;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 32px;
+  }
+
+  .success-overlay.show { display: flex; }
+
+  .success-ring {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: var(--green-light);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 36px;
+    margin-bottom: 20px;
+    animation: pop 0.4s cubic-bezier(0.34,1.56,0.64,1);
+  }
+
+  @keyframes pop {
+    from { transform: scale(0); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+
+  .success-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 26px;
+    margin-bottom: 8px;
+    letter-spacing: -0.02em;
+  }
+
+  .success-sub { font-size: 14px; color: var(--muted); margin-bottom: 28px; line-height: 1.6; font-weight: 300; }
+
+  .success-btn {
+    padding: 13px 36px;
+    background: var(--green);
+    color: white;
+    border: none;
+    border-radius: 99px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">well<span>ness</span></div>
+  <div class="date-chip" id="dateChip"></div>
+</header>
+
+<div class="tab-bar">
+  <button class="tab active" onclick="showTab('checkin', this)">Today's check-in</button>
+  <button class="tab" onclick="showTab('week', this)">My week</button>
+</div>
+
+<!-- CHECK-IN SCREEN -->
+<div class="screen active" id="checkin">
+  <div class="greeting" id="greeting">Good morning.</div>
+  <div class="greeting-sub">How are you really doing today?</div>
+
+  <div class="q-card">
+    <div class="q-header">
+      <div class="q-icon sleep">😴</div>
+      <div class="q-label">How did you sleep?</div>
+    </div>
+    <div class="option-row" data-key="sleep">
+      <div class="opt" onclick="pick(this, 'sleep', 1)"><span class="opt-emoji">😩</span><span class="opt-label">Poor</span></div>
+      <div class="opt" onclick="pick(this, 'sleep', 2)"><span class="opt-emoji">😐</span><span class="opt-label">Okay</span></div>
+      <div class="opt" onclick="pick(this, 'sleep', 3)"><span class="opt-emoji">😊</span><span class="opt-label">Good</span></div>
+      <div class="opt" onclick="pick(this, 'sleep', 4)"><span class="opt-emoji">🌟</span><span class="opt-label">Great</span></div>
+    </div>
+  </div>
+
+  <div class="q-card">
+    <div class="q-header">
+      <div class="q-icon mood">🌤</div>
+      <div class="q-label">How's your mood?</div>
+    </div>
+    <div class="option-row" data-key="mood">
+      <div class="opt" onclick="pick(this, 'mood', 1)"><span class="opt-emoji">😔</span><span class="opt-label">Low</span></div>
+      <div class="opt" onclick="pick(this, 'mood', 2)"><span class="opt-emoji">😐</span><span class="opt-label">Meh</span></div>
+      <div class="opt" onclick="pick(this, 'mood', 3)"><span class="opt-emoji">🙂</span><span class="opt-label">Good</span></div>
+      <div class="opt" onclick="pick(this, 'mood', 4)"><span class="opt-emoji">😄</span><span class="opt-label">Great</span></div>
+    </div>
+  </div>
+
+  <div class="q-card">
+    <div class="q-header">
+      <div class="q-icon move">🏃</div>
+      <div class="q-label">Did you move today?</div>
+    </div>
+    <div class="option-row" data-key="move">
+      <div class="opt" onclick="pick(this, 'move', 1)"><span class="opt-emoji">🛋️</span><span class="opt-label">Nope</span></div>
+      <div class="opt" onclick="pick(this, 'move', 2)"><span class="opt-emoji">🚶</span><span class="opt-label">A little</span></div>
+      <div class="opt" onclick="pick(this, 'move', 3)"><span class="opt-emoji">🏃</span><span class="opt-label">Yes!</span></div>
+      <div class="opt" onclick="pick(this, 'move', 4)"><span class="opt-emoji">💪</span><span class="opt-label">Crushed it</span></div>
+    </div>
+  </div>
+
+  <div class="q-card">
+    <div class="q-header">
+      <div class="q-icon eat">🥗</div>
+      <div class="q-label">How'd you eat today?</div>
+    </div>
+    <div class="option-row" data-key="eat">
+      <div class="opt" onclick="pick(this, 'eat', 1)"><span class="opt-emoji">🍕</span><span class="opt-label">Rough</span></div>
+      <div class="opt" onclick="pick(this, 'eat', 2)"><span class="opt-emoji">🤷</span><span class="opt-label">Mixed</span></div>
+      <div class="opt" onclick="pick(this, 'eat', 3)"><span class="opt-emoji">🥗</span><span class="opt-label">Pretty good</span></div>
+      <div class="opt" onclick="pick(this, 'eat', 4)"><span class="opt-emoji">✨</span><span class="opt-label">On point</span></div>
+    </div>
+  </div>
+
+  <div class="q-card">
+    <div class="q-header">
+      <div class="q-icon" style="background:#EFF6FF;">📝</div>
+      <div class="q-label">Anything on your mind? <span style="color:var(--muted);font-weight:300;">(optional)</span></div>
+    </div>
+    <textarea class="note-area" id="noteInput" rows="2" placeholder="A quick note about your day…"></textarea>
+  </div>
+
+  <button class="save-btn" onclick="saveCheckin()">Save today's check-in</button>
+</div>
+
+<!-- WEEK SCREEN -->
+<div class="screen" id="week">
+  <div class="streak-banner">
+    <div>
+      <div class="streak-num" id="streakNum">0</div>
+      <div class="streak-label">day streak</div>
+    </div>
+    <div class="streak-msg" id="streakMsg">Start your streak today!</div>
+  </div>
+
+  <div class="week-card">
+    <div class="week-section-label">This week at a glance</div>
+    <div class="day-labels">
+      <div class="day-lbl">M</div>
+      <div class="day-lbl">T</div>
+      <div class="day-lbl">W</div>
+      <div class="day-lbl">T</div>
+      <div class="day-lbl">F</div>
+      <div class="day-lbl">S</div>
+      <div class="day-lbl">S</div>
+    </div>
+    <div class="area-row">
+      <div class="area-icon-sm">😴</div>
+      <div class="area-name">Sleep</div>
+      <div class="dots" id="dots-sleep"></div>
+      <div class="area-avg" id="avg-sleep"></div>
+    </div>
+    <div class="area-row">
+      <div class="area-icon-sm">🌤</div>
+      <div class="area-name">Mood</div>
+      <div class="dots" id="dots-mood"></div>
+      <div class="area-avg" id="avg-mood"></div>
+    </div>
+    <div class="area-row">
+      <div class="area-icon-sm">🏃</div>
+      <div class="area-name">Movement</div>
+      <div class="dots" id="dots-move"></div>
+      <div class="area-avg" id="avg-move"></div>
+    </div>
+    <div class="area-row">
+      <div class="area-icon-sm">🥗</div>
+      <div class="area-name">Nutrition</div>
+      <div class="dots" id="dots-eat"></div>
+      <div class="area-avg" id="avg-eat"></div>
+    </div>
+  </div>
+
+  <div class="history-card">
+    <div class="week-section-label">Recent check-ins</div>
+    <div id="historyList"></div>
+  </div>
+</div>
+
+<!-- SUCCESS OVERLAY -->
+<div class="success-overlay" id="successOverlay">
+  <div class="success-ring">✓</div>
+  <div class="success-title" id="successTitle">Checked in!</div>
+  <div class="success-sub" id="successSub">Your check-in has been saved.<br>See you tomorrow.</div>
+  <button class="success-btn" onclick="closeSuccess()">View my week →</button>
+</div>
+
+<script>
+  const STORAGE_KEY = 'wellness_v1';
+  let answers = { sleep: 0, mood: 0, move: 0, eat: 0 };
+  let data = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+
+  const days = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+  function todayKey() {
+    const d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+  }
+
+  function init() {
+    const now = new Date();
+    const hr = now.getHours();
+    const greet = hr < 12 ? 'Good morning.' : hr < 17 ? 'Good afternoon.' : 'Good evening.';
+    document.getElementById('greeting').textContent = greet;
+    document.getElementById('dateChip').textContent = days[now.getDay()] + ', ' + months[now.getMonth()] + ' ' + now.getDate();
+
+    const todayEntry = data.find(e => e.date === todayKey());
+    if (todayEntry) {
+      ['sleep','mood','move','eat'].forEach(k => {
+        answers[k] = todayEntry[k];
+        const row = document.querySelector('[data-key="' + k + '"]');
+        const opts = row.querySelectorAll('.opt');
+        if (todayEntry[k] > 0) opts[todayEntry[k]-1].classList.add('selected');
+      });
+      document.getElementById('noteInput').value = todayEntry.note || '';
+    }
+
+    renderWeek();
+  }
+
+  function pick(el, key, val) {
+    const row = el.closest('[data-key]');
+    row.querySelectorAll('.opt').forEach(o => o.classList.remove('selected'));
+    el.classList.add('selected');
+    answers[key] = val;
+  }
+
+  function saveCheckin() {
+    const filled = Object.values(answers).filter(v => v > 0).length;
+    if (filled < 2) {
+      alert('Please answer at least 2 questions before saving.');
+      return;
+    }
+    const entry = {
+      date: todayKey(),
+      sleep: answers.sleep,
+      mood: answers.mood,
+      move: answers.move,
+      eat: answers.eat,
+      note: document.getElementById('noteInput').value.trim()
+    };
+    const idx = data.findIndex(e => e.date === entry.date);
+    if (idx >= 0) data[idx] = entry; else data.push(entry);
+    data.sort((a,b) => b.date.localeCompare(a.date));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+
+    const streak = calcStreak();
+    document.getElementById('streakNum').textContent = streak;
+    const msgs = ['Keep going!', 'You\'re on a roll!', 'Consistency is everything.', 'Building great habits!'];
+    document.getElementById('successTitle').textContent = streak > 1 ? streak + '-day streak!' : 'Checked in!';
+    document.getElementById('successSub').textContent = streak > 1
+      ? 'Great consistency. Every day adds up.'
+      : 'Your first check-in is saved.\nCome back tomorrow to build your streak.';
+    document.getElementById('successOverlay').classList.add('show');
+    renderWeek();
+  }
+
+  function closeSuccess() {
+    document.getElementById('successOverlay').classList.remove('show');
+    showTab('week', document.querySelectorAll('.tab')[1]);
+  }
+
+  function showTab(id, btn) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    btn.classList.add('active');
+    if (id === 'week') renderWeek();
+  }
+
+  function dotClass(val) {
+    if (!val) return 'empty';
+    if (val >= 3) return 'good';
+    if (val === 2) return 'mid';
+    return 'low';
+  }
+
+  function avgLabel(vals) {
+    const filled = vals.filter(v => v > 0);
+    if (!filled.length) return { label: '–', cls: '' };
+    const avg = filled.reduce((a,b) => a+b, 0) / filled.length;
+    const label = avg >= 3 ? '↑' : avg >= 2 ? '~' : '↓';
+    const cls = avg >= 3 ? 'good' : avg >= 2 ? 'mid' : 'low';
+    return { label, cls };
+  }
+
+  function getWeekDates() {
+    const now = new Date();
+    const dow = now.getDay();
+    const monday = new Date(now);
+    monday.setDate(now.getDate() - ((dow + 6) % 7));
+    const dates = [];
+    for (let i = 0; i < 7; i++) {
+      const d = new Date(monday);
+      d.setDate(monday.getDate() + i);
+      dates.push(d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'));
+    }
+    return dates;
+  }
+
+  function renderWeek() {
+    const weekDates = getWeekDates();
+    ['sleep','mood','move','eat'].forEach(key => {
+      const container = document.getElementById('dots-' + key);
+      const vals = weekDates.map(d => { const e = data.find(x => x.date === d); return e ? e[key] : 0; });
+      container.innerHTML = vals.map(v => '<div class="dot ' + dotClass(v) + '"></div>').join('');
+      const { label, cls } = avgLabel(vals);
+      const avgEl = document.getElementById('avg-' + key);
+      avgEl.textContent = label;
+      avgEl.className = 'area-avg ' + cls;
+    });
+
+    document.getElementById('streakNum').textContent = calcStreak();
+    const streak = calcStreak();
+    const streakMsgs = ['Start your streak today!', 'Day 1 — great start!', '2 days in a row!',
+      'On a roll!', 'Keep it up!', '5 days strong!', 'One week!', 'Incredible consistency!'];
+    document.getElementById('streakMsg').textContent = streak < streakMsgs.length
+      ? streakMsgs[streak] : streak + ' days and counting!';
+
+    const list = document.getElementById('historyList');
+    const emojiMap = {
+      sleep: ['','😩','😐','😊','🌟'],
+      mood: ['','😔','😐','🙂','😄'],
+      move: ['','🛋️','🚶','🏃','💪'],
+      eat: ['','🍕','🤷','🥗','✨']
+    };
+    if (!data.length) {
+      list.innerHTML = '<div class="empty-state"><div class="big">🌱</div><p>No check-ins yet.<br>Complete your first one to see history here.</p></div>';
+      return;
+    }
+    list.innerHTML = data.slice(0, 7).map(e => {
+      const d = new Date(e.date + 'T12:00:00');
+      const label = days[d.getDay()] + ' ' + months[d.getMonth()] + ' ' + d.getDate();
+      const emojis = [emojiMap.sleep[e.sleep]||'·', emojiMap.mood[e.mood]||'·', emojiMap.move[e.move]||'·', emojiMap.eat[e.eat]||'·'].join(' ');
+      return '<div class="history-entry">'
+        + '<div class="history-date">' + label + '</div>'
+        + '<div><div class="history-emojis">' + emojis + '</div>'
+        + (e.note ? '<div class="history-note">"' + e.note + '"</div>' : '')
+        + '</div></div>';
+    }).join('');
+  }
+
+  function calcStreak() {
+    if (!data.length) return 0;
+    const sorted = [...data].sort((a,b) => b.date.localeCompare(a.date));
+    let streak = 0;
+    let check = new Date();
+    for (const entry of sorted) {
+      const eDate = new Date(entry.date + 'T12:00:00');
+      const diff = Math.round((check - eDate) / 86400000);
+      if (diff <= 1) { streak++; check = eDate; }
+      else break;
+    }
+    return streak;
+  }
+
+  init();
+</script>
+</body>
+</html>
